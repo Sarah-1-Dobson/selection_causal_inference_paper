@@ -309,7 +309,7 @@ soft_selection_data<- simulate_population(n = 500,
 
 ###soft selection##
 df<- get_population_data(soft_selection_data)%>% pivot_longer(cols= year1:year2, names_to = "year", values_to = "z")%>% mutate(w = W - mean(W))
-
+df5<- get_population_data(soft_selection_data)%>% pivot_longer(cols= year1:year2, names_to = "year", values_to = "z")%>% group_by(year)%>% mutate(mean = mean(W)) %>% mutate(w = W - mean)
 
 
 year1<- df %>% filter(year== "year1")
@@ -327,6 +327,9 @@ summary(model2)
 model3<- lm(w ~ z, data = df)
 summary(model3)
 
+model5<- lm(w ~ z, data = df5)
+
+summary(model5)
 
 year1_1<- predict(model1, interval = "confidence")%>% cbind(., year1)
 
@@ -334,7 +337,7 @@ year2_1<- predict(model2, interval = "confidence")%>% cbind(., year2)
 
 df_1<- predict(model3, interval = "confidence")%>% cbind(., df)
 
-
+df_5<- predict(model5, interval = "confidence")%>% cbind(., df5)
 
 
 ###hard selection###
@@ -384,10 +387,14 @@ model2<- lm(w ~ z, data = df2)
 summary(model2)
 
 df3<- full_join(df1,df2)%>% mutate(w = W - mean(W))
-
+df4<- full_join(df1,df2)%>% group_by(year)%>% mutate(mean = mean(W))%>% mutate(w = W - mean)
 
 model3<- lm(w ~ z, data = df3)
 summary(model3)
+
+
+model4<- lm(w ~ z, data = df4)
+summary(model4)
 
 year1_2<- predict(model1, interval = "confidence")%>% cbind(., df1)
 
@@ -395,45 +402,105 @@ year2_2<- predict(model2, interval = "confidence")%>% cbind(., df2)
 
 df_2<- predict(model3, interval = "confidence")%>% cbind(., df3)
 
-
+df_3<- predict(model4, interval = "confidence")%>% cbind(., df4)
 ####plots###
 
 
 group.colours <- c("blue", "orange")
 
 
-plot2c<-df_2 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
+plot2a<-df_2 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
                                          year == "year2" ~ "Year 2"))%>% ggplot(aes(x= z, y = w))+ geom_point(aes(colour = year, shape = year), alpha = 0.5)+
   scale_colour_manual(values = group.colours) + 
   scale_y_continuous(limits = c(-5, 5))+
   geom_line(aes(y = fit, x = z), stat = "smooth", data = year1_2, size = 1)+ 
   geom_line(aes(y = fit, x = z), stat = "smooth", data = year2_2, size = 1)+ 
   geom_line(aes(y = fit), stat = "smooth", size = 1, linetype = "dashed")+
-  theme_classic()+labs(y=expression('Relative Fitness '~italic(w)~''),
+  theme_classic()+labs(y=expression('Relative fitness across years '~italic(w)~''),
                        x=expression('Trait '~italic(z)~''))+ 
   theme(axis.title=element_text(size=14),
-        axis.text=element_text(size=12))+ labs(subtitle = "A")+ scale_x_continuous(breaks=seq(0,14,by=2))+theme(legend.title=element_blank())
-plot2c
+        axis.text=element_text(size=12))+ labs(subtitle = "A")+theme(legend.title=element_blank())+
+  theme(
+    axis.text.x = element_blank(),   # Remove x-axis text
+    axis.text.y = element_blank(),   # Remove y-axis text
+    axis.ticks = element_blank()     # Remove ticks for both axes
+  )+ggtitle("Hard Selection")+ theme(plot.title = element_text(face = "bold",
+                                                               size = 16,
+                                                               hjust = 0.5))
+plot2a
 
 
 
-plot1c<-df_1 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
+plot2b<-df_1 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
                                          year == "year2" ~ "Year 2"))%>% ggplot(aes(x= z, y = w))+ geom_point(aes(colour = year, shape = year), alpha = 0.5)+
   scale_y_continuous(limits = c(-5, 5))+
   scale_colour_manual(values = group.colours) + 
    geom_line(aes(y = fit), stat = "smooth", data = year1_1, size = 1)+ 
   geom_line(aes(y = fit), stat = "smooth", data = year2_1, size = 1)+ 
   geom_line(aes(y = fit), stat = "smooth", size = 1, linetype = "dashed")+
-  theme_classic()+labs(y=expression('Relative Fitness '~italic(w)~''),
+  theme_classic()+labs(y=expression('Relative fitness across years '~italic(w)~''),
                        x=expression('Trait '~italic(z)~''))+ 
   theme(axis.title=element_text(size=14),
-        axis.text=element_text(size=12))+ labs(subtitle = "B")+ scale_x_continuous(breaks=seq(0,14,by=2))+theme(legend.title=element_blank())
+        axis.text=element_text(size=12))+ labs(subtitle = "B")+theme(legend.title=element_blank())+
+  theme(
+    axis.text.x = element_blank(),   # Remove x-axis text
+    axis.text.y = element_blank(),   # Remove y-axis text
+    axis.ticks = element_blank()     # Remove ticks for both axes
+  )+ggtitle("Soft Selection")+ theme(plot.title = element_text(face = "bold",
+                                                               size = 16,
+                                                               hjust = 0.5))
 
-plot1c
+plot2b
 
-plot1<-ggarrange(plot2c,plot1c,ncol = 2, common.legend = T, align = "hv", legend = "right" )
 
-ggsave(filename= "Figure 2A+B.tiff", dpi = 600, path = "../results/", plot = plot1, width=10, height= 5, limitsize = F, bg = "white")
+
+plot2c<-df_3 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
+                                         year == "year2" ~ "Year 2"))%>% ggplot(aes(x= z, y = w))+ geom_point(aes(colour = year, shape = year), alpha = 0.5)+
+  scale_y_continuous(limits = c(-5, 5))+
+  scale_colour_manual(values = group.colours) + 
+  geom_line(aes(y = fit), stat = "smooth", data = year1_2, size = 1)+ 
+  geom_line(aes(y = fit), stat = "smooth", data = year2_2, size = 1)+ 
+  geom_line(aes(y = fit), stat = "smooth", size = 1, linetype = "dashed")+
+  theme_classic()+labs(y=expression('Relative fitness within years '~italic(w)~''),
+                       x=expression('Trait '~italic(z)~''))+ 
+  theme(axis.title=element_text(size=14),
+        axis.text=element_text(size=12))+ labs(subtitle = "C")+theme(legend.title=element_blank())+
+  theme(
+    axis.text.x = element_blank(),   # Remove x-axis text
+    axis.text.y = element_blank(),   # Remove y-axis text
+    axis.ticks = element_blank()     # Remove ticks for both axes
+  )
+
+plot2c
+
+
+plot2d<-df_5 %>% mutate(year = case_when(year== "year1" ~ "Year 1",
+                                         year == "year2" ~ "Year 2"))%>% ggplot(aes(x= z, y = w))+ geom_point(aes(colour = year, shape = year), alpha = 0.5)+
+  scale_y_continuous(limits = c(-5, 5))+
+  scale_colour_manual(values = group.colours) + 
+  geom_line(aes(y = fit), stat = "smooth", data = year1_1, size = 1)+ 
+  geom_line(aes(y = fit), stat = "smooth", data = year2_1, size = 1)+ 
+  geom_line(aes(y = fit), stat = "smooth", size = 1, linetype = "dashed")+
+  theme_classic()+labs(y=expression('Relative fitness within years '~italic(w)~''),
+                       x=expression('Trait '~italic(z)~''))+ 
+  theme(axis.title=element_text(size=14),
+        axis.text=element_text(size=12))+ labs(subtitle = "D")+theme(legend.title=element_blank())+
+  theme(
+    axis.text.x = element_blank(),   # Remove x-axis text
+    axis.text.y = element_blank(),   # Remove y-axis text
+    axis.ticks = element_blank()     # Remove ticks for both axes
+  )
+
+plot2d
+
+
+plot2<-ggarrange(plot2a,plot2b,plot2c,plot2d, ncol = 2, nrow = 2, align = "hv", legend = "none" )
+
+plot2
+
+
+
+ggsave(filename= "Figure 2A-D.tiff", dpi = 600, path = "../results/", plot = plot2, width=8, height= 8, limitsize = F, bg = "white")
 
 
 

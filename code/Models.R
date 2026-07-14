@@ -429,10 +429,10 @@ antler_weight2<- antler_weight %>% mutate(variance_component=case_when(variance_
                                                                       TRUE ~ variance_component))%>%
   mutate(model=case_when(model == "Lande and Arnold" ~ "Lande-Arnold",
                          model == "Multi+ no genetic term"~ "Multi-Response",
-                         model == "Multi+ genetic term" ~ "Animal Multi-Response",
+                         model == "Multi+ genetic term" ~ "Multi-Response Animal",
                          TRUE ~ model)) %>%
   mutate(variance_component = factor(variance_component, levels = c("Bz", "Bu", "Ba", "Bpe","Bc", "Be")),
-         model = factor(model,levels = c("Lande-Arnold", "Multi-Response", "Animal Multi-Response")))
+         model = factor(model,levels = c("Lande-Arnold", "Multi-Response", "Multi-Response Animal")))
 
 
 
@@ -463,7 +463,7 @@ ggsave(filename= "Figure 5.tiff", dpi = 400, path = "../results/", plot = plot1,
 model1<- readRDS("../results/Weight_gaussian_multi_nogen2")
 model2<-readRDS( "../results/Weight_gaussian_multi2")
 
-diff_no_gen<- function(model1){ ###differences between decomposed selection gradients in the multi-response model with no genetic informaiton included
+diff_no_gen<- function(model1){ ###differences between decomposed selection gradients in the multi-response model with no genetic information included
   
   
  
@@ -753,6 +753,7 @@ antler_uni <- model_fixed(model1_uni)%>%
   mutate(trait = "antler size",  
          type = "Uncorrected Bz",
          Distribution = "Gaussian")
+
 model1<-readRDS( "../results/Weight_gaussian_multi")
 
 
